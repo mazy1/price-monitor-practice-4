@@ -3,6 +3,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from catalog import STORES
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products (
@@ -50,7 +52,10 @@ CREATE TABLE IF NOT EXISTS schedule (
 INSERT OR IGNORE INTO schedule VALUES (1, 0, 60, NULL);
 """
 
-OFFER_DETAILS = """
+ACTIVE_STORES = tuple(STORES)
+STORE_PARAMS = ",".join("?" for _ in ACTIVE_STORES)
+
+OFFER_DETAILS = f"""
 SELECT o.id, o.store, o.url, latest.checked_at, latest.error,
        success.price_kopecks, success.checked_at AS price_at
 FROM offers AS o
@@ -60,13 +65,13 @@ LEFT JOIN checks AS latest ON latest.id = (
 LEFT JOIN checks AS success ON success.id = (
     SELECT id FROM checks WHERE offer_id=o.id AND price_kopecks IS NOT NULL ORDER BY id DESC LIMIT 1
 )
-WHERE o.product_id=? ORDER BY o.store;
+WHERE o.product_id=? AND o.store IN ({STORE_PARAMS}) ORDER BY o.store;
 """
 
-MINIMUM = """
+MINIMUM = f"""
 SELECT c.price_kopecks, c.checked_at, o.store, o.url
 FROM checks c JOIN offers o ON o.id=c.offer_id
-WHERE o.product_id=? AND c.price_kopecks IS NOT NULL
+WHERE o.product_id=? AND o.store IN ({STORE_PARAMS}) AND c.price_kopecks IS NOT NULL
 ORDER BY c.price_kopecks, c.id DESC LIMIT 1;
 """
 
@@ -126,8 +131,9 @@ class Storage:
             products = []
             for row in con.execute("SELECT * FROM products ORDER BY id"):
                 product = dict(row)
-                product["offers"] = [dict(x) for x in con.execute(OFFER_DETAILS, (row["id"],))]
-                product["minimum"] = as_dict(con.execute(MINIMUM, (row["id"],)).fetchone())
+                params = (row["id"], *ACTIVE_STORES)
+                product["offers"] = [dict(x) for x in con.execute(OFFER_DETAILS, params)]
+                product["minimum"] = as_dict(con.execute(MINIMUM, params).fetchone())
                 products.append(product)
             return {
                 "products": products,
@@ -139,11 +145,11 @@ class Storage:
         with self.connect() as con:
             if not con.execute("SELECT 1 FROM products WHERE id=?", (product_id,)).fetchone():
                 return None
-            return [dict(row) for row in con.execute("""
+            return [dict(row) for row in con.execute(f"""
                 SELECT c.checked_at, c.price_kopecks, c.error, o.store, o.url, r.trigger
                 FROM checks c JOIN offers o ON c.offer_id=o.id JOIN runs r ON c.run_id=r.id
-                WHERE o.product_id=? ORDER BY c.id DESC LIMIT 100
-            """, (product_id,))]
+                WHERE o.product_id=? AND o.store IN ({STORE_PARAMS}) ORDER BY c.id DESC LIMIT 100
+            """, (product_id, *ACTIVE_STORES))]
 
     def save_schedule(self, enabled, minutes, now=None):
         now = now or utc_now()
@@ -171,10 +177,11 @@ class Storage:
                     return None
                 next_at = stamp(now + timedelta(minutes=schedule["interval_minutes"]))
                 con.execute("UPDATE schedule SET next_at=? WHERE id=1", (next_at,))
-            offers = [dict(x) for x in con.execute("""
+            offers = [dict(x) for x in con.execute(f"""
                 SELECT o.id, o.store, o.url, p.sku FROM offers o JOIN products p ON p.id=o.product_id
+                WHERE o.store IN ({STORE_PARAMS})
                 ORDER BY o.store, o.id
-            """)]
+            """, ACTIVE_STORES)]
             if not offers:
                 return None
             run = con.execute("""

@@ -11,7 +11,6 @@ class Shop:
 
 
 STORES = {
-    "vannaa": Shop("Ваннаа.Ру", ("vannaa.ru", "www.vannaa.ru"), "/c/smesitel-"),
     "teploujut": Shop("ТеплоУют", ("teploujut.ru", "www.teploujut.ru"), "/smesitel-"),
     "santehnika1": Shop("Сантехника № 1", ("santehnika1.ru", "www.santehnika1.ru"), "/catalog/smesiteli/"),
 }
@@ -38,17 +37,14 @@ def check_url(store, url):
 def starter_catalog():
     rows = (
         ("Grohe Eurosmart New", "33300002", (
-            "/c/smesitel-dlya-vanny-grohe-eurosmart-new-hrom-33300002",
             "/smesitel-dlya-vanny-grohe-eurosmart-khrom-33300002/",
             "/catalog/smesiteli/smesitel_dlya_vanny_grohe_eurosmart_33300002/",
         )),
         ("Grohe Euroeco", "32743000", (
-            "/c/smesitel-grohe-euroeco-32743000-dlia-vanny",
             "/smesitel-dlya-vanny-s-dushem-grohe-euroeco-32743000/",
             "/catalog/smesiteli/smesitel_dlya_vanny_grohe_euroeco_32743000/",
         )),
         ("Grohe Eurosmart Cosmopolitan", "32832000", (
-            "/c/smesitel-dlya-vanny-s-dushevym-garniturom-grohe-eurosmart-cosmopolitan-hrom-32832000",
             "/smesitel-dlya-vanny-s-dushem-grohe-eurosmart-cosmopolitan-32832000/",
             "/catalog/smesiteli/smesitel_grohe_eurosmart_cosmopolitan_32832000_dlya_vanny_s_dushem/",
         )),

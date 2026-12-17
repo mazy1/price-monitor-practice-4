@@ -36,8 +36,8 @@ def product_data(data):
         raise ValueError("Укажите название товара длиной до 120 символов.")
     if not isinstance(sku, str) or not re.fullmatch(r"[A-Za-z0-9._/-]{2,40}", sku.strip()):
         raise ValueError("Укажите артикул из 2–40 символов. Допустимы латинские буквы и цифры, дефис, точка, / и _.")
-    if not isinstance(offers, list) or not 1 <= len(offers) <= len(STORES):
-        raise ValueError("Добавьте хотя бы одну ссылку на карточку товара.")
+    if not isinstance(offers, list) or len(offers) != len(STORES):
+        raise ValueError("Добавьте ссылки на карточки товара в обоих магазинах.")
     good = []
     seen = set()
     for offer in offers:

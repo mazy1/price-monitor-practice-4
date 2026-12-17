@@ -24,7 +24,7 @@ class FixturePrices:
     def price(self, offer):
         if offer["store"] == "teploujut":
             raise CollectionError("Магазин недоступен.")
-        return {"vannaa": 1050000, "santehnika1": 1250000}[offer["store"]]
+        return 1250000
 
 
 class MarkupTests(unittest.TestCase):
@@ -84,22 +84,43 @@ class IntegrationTests(unittest.TestCase):
             collector.start_scheduler()
             try:
                 root = f"http://127.0.0.1:{server.server_port}"
-                bad = {"name": "Проверка", "sku": "65432100",
-                       "offers": [{"store": "vannaa", "url": "https://example.test/card"}]}
+                bad = {"name": "Проверка", "sku": "65432100", "offers": [
+                    {"store": "teploujut", "url": "https://example.test/card"},
+                    {"store": "santehnika1", "url": "https://santehnika1.ru/catalog/smesiteli/test-65432100/"},
+                ]}
+                self.assertEqual(self.call(root, "/api/products", bad)[0], 400)
+                bad["offers"].pop(0)
                 self.assertEqual(self.call(root, "/api/products", bad)[0], 400)
                 self.assertEqual(self.call(root, "/api/runs", {})[0], 202)
                 run = self.wait_for_runs(root, 1)
-                self.assertEqual((run["trigger"], run["succeeded"], run["failed"]), ("manual", 2, 1))
+                self.assertEqual((run["trigger"], run["succeeded"], run["failed"]), ("manual", 1, 1))
                 self.assertEqual(self.call(root, "/api/schedule", {"enabled": True, "interval_minutes": 15})[0], 200)
                 self.storage.save_schedule(True, 15, utc_now() - timedelta(minutes=16))
                 run = self.wait_for_runs(root, 2)
-                self.assertEqual((run["trigger"], run["succeeded"], run["failed"]), ("scheduled", 2, 1))
+                self.assertEqual((run["trigger"], run["succeeded"], run["failed"]), ("scheduled", 1, 1))
                 response = self.call(root, "/api/products/1/history")[1]
-                self.assertEqual(len(response["checks"]), 6)
+                self.assertEqual(len(response["checks"]), 4)
             finally:
                 collector.stop()
                 server.shutdown()
                 worker.join()
+
+    def test_removed_store_is_preserved_in_database_and_excluded_from_comparison(self):
+        run, _ = self.storage.claim("manual")
+        with self.storage.connect() as con:
+            offer = con.execute(
+                "INSERT INTO offers(product_id,store,url) VALUES (1,'vannaa','https://vannaa.ru/c/smesitel-test')"
+            ).lastrowid
+        self.storage.record(run, offer, 2000)
+        self.storage.finish(run)
+        product, = self.storage.dashboard()["products"]
+        self.assertEqual(len(product["offers"]), 2)
+        self.assertIsNone(product["minimum"])
+        self.assertEqual(self.storage.history(1), [])
+        with self.storage.connect() as con:
+            self.assertEqual(con.execute("SELECT price_kopecks FROM checks").fetchone()[0], 2000)
+        _, offers = self.storage.claim("manual")
+        self.assertEqual({item["store"] for item in offers}, {"teploujut", "santehnika1"})
 
     def wait_for_runs(self, root, count):
         deadline = time.monotonic() + 8

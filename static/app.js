@@ -142,6 +142,7 @@ function setStoreFields() {
     input.name = store.id;
     input.placeholder = "https://…";
     input.maxLength = 400;
+    input.required = true;
     return [label, input];
   });
   byId("store-fields").replaceChildren(...fields);
