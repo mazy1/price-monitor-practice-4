@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Мониторинг цен</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span> Мониторинг цен</a>
+      <nav aria-label="Разделы"><a href="#products">Товары</a><a href="#runs">Журнал сборов</a></nav>
+    </div>
+  </header>
+  <main class="shell workspace">
+    <header class="hero">
+      <div>
+        <h1>Сравнение цен</h1>
+        <p>Смесители для ванны. Цены с карточек магазинов без учёта доставки.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="add" class="button secondary" type="button" disabled><span aria-hidden="true">+</span> Добавить товар</button>
+        <button id="collect" class="button primary" type="button" disabled>Собрать цены <span aria-hidden="true">→</span></button>
+      </div>
+    </header>
+    <div class="notice" id="notice" role="status" hidden></div>
+    <div class="metrics" aria-label="Сведения о каталоге">
+      <div><span>Товары</span><strong id="product-count">—</strong></div>
+      <div><span>Ссылки на карточки</span><strong id="offer-count">—</strong></div>
+      <div><span>Последний сбор</span><strong id="last-run">—</strong></div>
+    </div>
+    <div class="columns">
+      <section id="products" class="panel products" aria-labelledby="product-title">
+        <div class="panel-header">
+          <div><h2 id="product-title">Товары</h2><p>Минимальная зафиксированная цена за всё время.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Товар</th><th>Минимум</th><th>Магазин</th><th><span class="sr-only">Действие</span></th></tr></thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="product-state" role="status">Загружаем каталог…</p>
+      </section>
+      <section class="panel schedule" aria-labelledby="schedule-title">
+        <div class="panel-header"><div><h2 id="schedule-title">Расписание</h2><p>Сбор выполняется, пока открыт сервер.</p></div></div>
+        <form id="schedule-form">
+          <label class="toggle-label">
+            <input id="schedule-enabled" type="checkbox">
+            <span class="toggle" aria-hidden="true"></span>
+            <span>Автосбор</span>
+          </label>
+          <label for="interval">Интервал в минутах</label>
+          <input id="interval" type="number" min="15" max="10080" required value="60">
+          <button type="submit" class="button secondary" id="save-schedule" disabled>Сохранить</button>
+          <p class="schedule-next" id="schedule-next"></p>
+          <p class="form-result" id="schedule-result" role="status" hidden></p>
+        </form>
+      </section>
+    </div>
+    <section id="runs" class="panel runs" aria-labelledby="run-title">
+      <div class="panel-header"><div><h2 id="run-title">Журнал сборов</h2><p>Последние десять запусков.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Начало</th><th>Запуск</th><th>Результат</th><th>Цены / ссылки</th><th>Ошибки</th></tr></thead>
+          <tbody id="run-rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="run-state">Запусков пока нет.</p>
+    </section>
+  </main>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <div class="dialog-header"><h2 id="add-title">Добавить товар</h2><button class="close" type="button" data-close="add-dialog" aria-label="Закрыть">×</button></div>
+    <form id="product-form">
+      <label for="name">Название товара</label>
+      <input id="name" name="name" maxlength="120" required placeholder="Например, Grohe Euroeco">
+      <label for="sku">Артикул производителя</label>
+      <input id="sku" name="sku" maxlength="40" required placeholder="Например, 32743000">
+      <fieldset><legend>Ссылки на карточки</legend><p class="form-hint">Укажите хотя бы одну прямую HTTPS-ссылку.</p><div id="store-fields"></div></fieldset>
+      <p id="product-result" class="form-result error" role="alert" hidden></p>
+      <button id="save-product" type="submit" class="button primary">Добавить</button>
+    </form>
+  </dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-header"><div><h2 id="history-title">История цен</h2><p id="history-sku"></p></div><button class="close" type="button" data-close="history-dialog" aria-label="Закрыть">×</button></div>
+    <div class="dialog-body">
+      <h3>Последний результат по магазинам</h3>
+      <div class="table-wrap"><table><thead><tr><th>Магазин</th><th>Последняя цена</th><th>Результат проверки</th></tr></thead><tbody id="offer-rows"></tbody></table></div>
+      <h3>История проверок</h3>
+      <div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Магазин</th><th>Цена</th><th>Результат</th></tr></thead><tbody id="check-rows"></tbody></table></div>
+      <p class="empty" id="check-state" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>
