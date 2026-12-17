@@ -54,7 +54,8 @@ def kopecks(value, currency):
         return None
     if not isinstance(value, (str, int, float, Decimal)) or isinstance(value, bool):
         return None
-    number = re.sub(r"[\s\u00a0\u202f]", "", str(value)).replace(",", ".")
+    number = re.sub(r"\s*₽\s*$", "", str(value))
+    number = re.sub(r"[\s\u00a0\u202f]", "", number).replace(",", ".")
     if not re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,2})?", number):
         return None
     cents = int(Decimal(number) * 100)
