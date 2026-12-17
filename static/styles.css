@@ -52,7 +52,7 @@ h1 { font-size: clamp(2.15rem, 5vw, 3.15rem); line-height: 1.05; letter-spacing:
 h2 { font-size: 1.2rem; letter-spacing: -.022em; }
 h3 { font-size: 1rem; margin-block: 12px 9px; }
 .panel-header p, .dialog-header p { color: var(--muted); margin-top: 5px; font-size: .85rem; line-height: 1.45; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { position: relative; overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; text-align: left; }
 .products table { min-width: 518px; }
 .runs table { min-width: 525px; }
@@ -75,7 +75,7 @@ label, legend { font-weight: 640; font-size: .9rem; }
 input:not([type="checkbox"]) { border: 1px solid #c8d6e8; border-radius: 8px; color: var(--ink); background: #fff; min-height: 39px; padding: 8px 11px; width: 100%; }
 .schedule form > .button { justify-self: start; }
 .schedule-next { color: var(--muted); line-height: 1.42; font-size: .83rem; }
-.toggle-label { display: flex; align-items: center; gap: 9px; margin-block: 2px 3px; cursor: pointer; }
+.toggle-label { position: relative; display: flex; align-items: center; gap: 9px; margin-block: 2px 3px; cursor: pointer; }
 .toggle-label input, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .toggle { width: 33px; height: 18px; border-radius: 12px; background: #69819f; padding: 3px; }
 .toggle::before { content: ""; display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .12s; }
